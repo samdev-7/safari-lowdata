@@ -1,0 +1,10 @@
+*.xcodeproj
+build/
+DerivedData/
+.build/
+build.noindex/
+Signing.xcconfig
+.DS_Store
+*/Info.plist
+*/Info-macOS.plist
+*.entitlements

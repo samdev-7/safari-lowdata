@@ -1,0 +1,91 @@
+name: LowData
+options:
+  deploymentTarget:
+    iOS: "17.0"
+    macOS: "14.0"
+configFiles:
+  Debug: Signing.xcconfig
+  Release: Signing.xcconfig
+settings:
+  base:
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: Apple Development
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targetTemplates:
+  App:
+    type: application
+    sources:
+      - path: App
+        excludes: ["*.plist", "*.entitlements"]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.samliu.apps.lowdata
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  Extension:
+    type: app-extension
+    sources:
+      - path: Extension
+        excludes: [Resources, "*.plist", "*.entitlements"]
+      - path: Extension/Resources
+        buildPhase: resources
+        excludes: [images]
+      - path: Extension/Resources/images
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.samliu.apps.lowdata.extension
+  Mac:
+    platform: macOS
+    settings:
+      base:
+        PROVISIONING_PROFILE_SPECIFIER: ""
+        ENABLE_HARDENED_RUNTIME: YES
+targets:
+  LowData:
+    templates: [App]
+    platform: iOS
+    dependencies:
+      - target: LowDataExtension
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Low Data
+        UILaunchScreen: {}
+  LowDataExtension:
+    templates: [Extension]
+    platform: iOS
+    info: &extension-info
+      path: Extension/Info.plist
+      properties:
+        CFBundleDisplayName: Low Data
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.web-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SafariWebExtensionHandler
+  LowDataMac:
+    templates: [App, Mac]
+    dependencies:
+      - target: LowDataMacExtension
+    info:
+      path: App/Info-macOS.plist
+      properties:
+        CFBundleDisplayName: Low Data
+        CFBundleName: Low Data
+        LSApplicationCategoryType: public.app-category.utilities
+    entitlements:
+      path: App/LowData-macOS.entitlements
+      properties: &sandbox
+        com.apple.security.app-sandbox: true
+    settings:
+      base:
+        PRODUCT_NAME: Low Data
+  LowDataMacExtension:
+    templates: [Extension, Mac]
+    info:
+      <<: *extension-info
+      path: Extension/Info-macOS.plist
+    entitlements:
+      path: Extension/LowData-macOS.entitlements
+      properties: *sandbox
