@@ -1,0 +1,58 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<style>
+  :root { color-scheme: light dark; font: 15px -apple-system, sans-serif; }
+  body { margin: 0; padding: 16px; min-width: 280px; }
+  p { margin: 0 0 12px; }
+  h2 { font-size: 13px; font-weight: 600; text-transform: uppercase; opacity: .6; margin: 20px 0 8px; }
+  .row { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+  button { padding: 10px 12px; border: 0; border-radius: 10px; font: inherit; font-weight: 600;
+           background: #8883; color: inherit; }
+  @media (hover: hover) and (pointer: fine) {
+    button { background: rgb(255 255 255 / .45); border: 1px solid rgb(0 0 0 / .08); }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-color-scheme: dark) {
+    button { background: rgb(255 255 255 / .1); border-color: rgb(255 255 255 / .12); }
+  }
+  button:focus:not(:focus-visible) { outline: none; }
+  button.on { background: #0a84ff; color: white; }
+  button.wide { width: 100%; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid rgb(128 128 128 / .2); }
+  li span { flex: 1; overflow-wrap: anywhere; }
+  li small { opacity: .65; }
+  li button { padding: 6px 10px; }
+  .status { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #8e8e93; flex: none; }
+  .dot.active { background: #30d158; box-shadow: 0 0 0 3px #30d15833; }
+  .dot.partial { background: #ff9f0a; box-shadow: 0 0 0 3px #ff9f0a33; }
+  #network { opacity: .7; font-size: 13px; }
+  [hidden] { display: none; }
+</style>
+<div class="status"><span id="dot" class="dot"></span><span id="state">…</span></div>
+<p id="network"></p>
+<section id="site" hidden>
+  <p id="site-status"></p>
+  <div class="row">
+    <span>Small images</span>
+    <button data-what="small" data-minutes="10">10 min</button>
+    <button data-what="small" data-minutes="">Always</button>
+  </div>
+  <div class="row">
+    <span>Web fonts</span>
+    <button data-what="fonts" data-minutes="10">10 min</button>
+    <button data-what="fonts" data-minutes="">Always</button>
+  </div>
+  <div class="row">
+    <span>Load everything</span>
+    <button data-what="all" data-minutes="10">10 min</button>
+    <button data-what="all" data-minutes="">Always</button>
+  </div>
+  <button id="clear" class="wide" hidden>Block normally on this site</button>
+</section>
+<section id="list-section" hidden>
+  <h2>Sites with their own setting</h2>
+  <ul id="list"></ul>
+</section>
+<script src="popup.js" type="module"></script>
