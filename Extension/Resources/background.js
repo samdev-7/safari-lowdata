@@ -1,5 +1,5 @@
 const dnr = browser.declarativeNetRequest;
-const LEASE_MINUTES = 2;
+const RECHECK_MINUTES = 2;
 const FRESH_MS = 5000;
 const CHEAP_RULE = 1;
 const CHEAP_PRIORITY = 100;
@@ -24,13 +24,13 @@ function sync() {
         browser.runtime.sendNativeMessage('app', {}),
         new Promise((_, no) => setTimeout(() => no(new Error('native timeout')), 3000)),
       ]);
-      network = { ...r, expensive: !!(r.expensive || r.constrained), known: true, at: Date.now() };
+      network = { ...r, expensive: !!(r.expensive || r.constrained), known: true, at: Date.now(), checked: Date.now() };
     } catch {
-      network = { ...network, expensive: true, known: false, at: Date.now() };
+      const recent = network.known && Date.now() - network.checked < RECHECK_MINUTES * 60000;
+      network = recent ? { ...network, at: Date.now() } : { ...network, expensive: true, known: false, at: Date.now() };
     }
     await setBlocking(network.expensive);
-    if (network.expensive) browser.alarms.clear('rearm');
-    else browser.alarms.create('rearm', { delayInMinutes: LEASE_MINUTES });
+    browser.alarms.create('recheck', { delayInMinutes: RECHECK_MINUTES });
     return network;
   })().finally(() => { syncing = null; });
   return syncing;
@@ -129,12 +129,8 @@ browser.runtime.onStartup.addListener(() => {
 browser.runtime.onInstalled.addListener(() => sync());
 
 browser.alarms.onAlarm.addListener(({ name }) => {
-  if (name === 'rearm') {
-    network = { ...network, at: 0 };
-    setBlocking(true);
-  } else if (name.startsWith('site:')) {
-    expireSites();
-  }
+  if (name === 'recheck') sync();
+  else if (name.startsWith('site:')) expireSites();
 });
 
 browser.runtime.onMessage.addListener((msg) => {

@@ -75,9 +75,7 @@
     if (!restorePreview(img)) showHint(img);
   }
 
-  let cheap = null;
-  const cheapNetwork = () =>
-    (cheap ??= send({ type: 'network' }).then((n) => n?.known && !n.expensive));
+  const cheapNetwork = () => send({ type: 'network' }).then((n) => n?.known && !n.expensive);
 
   function heal(img) {
     nearScreen.unobserve(img);
@@ -236,7 +234,6 @@
   window.addEventListener('load', sweep);
   document.addEventListener('visibilitychange', async () => {
     if (document.visibilityState !== 'visible') return;
-    cheap = null;
     if (!(await cheapNetwork())) return;
     document.querySelectorAll('img').forEach((img) => {
       if (isBlocked(img)) { marked.add(img); heal(img); }
